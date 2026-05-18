@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Workout Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #222228;
+    --accent: #c8f03e;
+    --accent2: #3ec8f0;
+    --text: #f0f0f0;
+    --muted: #888;
+    --border: rgba(255,255,255,0.07);
+    --done-bg: rgba(200,240,62,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; min-height: 100vh; }
+
+  .phone {
+    max-width: 390px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    padding: 52px 20px 20px;
+    background: linear-gradient(180deg, #131316 0%, var(--bg) 100%);
+    position: relative;
+  }
+  .header-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .header-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 0.5px solid var(--border);
+  }
+  .pill.accent { background: rgba(200,240,62,0.12); color: var(--accent); border-color: rgba(200,240,62,0.25); }
+
+  /* Day tabs */
+  .tabs-wrap { padding: 0 20px; margin-top: 4px; }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #0d0d0f;
+    border-color: transparent;
+  }
+
+  /* Content */
+  .content { padding: 16px 20px 100px; flex: 1; }
+
+  /* Day card */
+  .day-info {
+    background: var(--surface);
+    border-radius: 14px;
+    border: 0.5px solid var(--border);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .day-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  .day-badges { display: flex; gap: 6px; margin-top: 8px; }
+  .dbadge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 0.5px solid var(--border);
+  }
+  .day-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+  /* Progress */
+  .progress-wrap { margin-top: 12px; }
+  .progress-track { height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+  .progress-label { font-size: 11px; color: var(--muted); margin-top: 5px; letter-spacing: 0.02em; }
+
+  /* Section */
+  .section { margin-bottom: 10px; }
+  .section-header {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    padding: 10px 0 6px;
+  }
+  .exercise {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 0.5px solid var(--border);
+    margin-bottom: 6px;
+    transition: all 0.2s;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .exercise.done {
+    background: var(--done-bg);
+    border-color: rgba(200,240,62,0.15);
+  }
+  .check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.2s;
+    background: var(--surface2);
+  }
+  .exercise.done .check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0d0f;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color 0.2s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exercise.done .ex-name { color: var(--muted); text-decoration: line-through; }
+  .ex-detail {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+  }
+  .exercise.done .ex-detail { color: var(--muted); }
+
+  /* Program tab */
+  .prog-section { margin-bottom: 20px; }
+  .prog-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+  .prog-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 0.5px solid var(--border);
+    margin-bottom: 6px;
+    gap: 10px;
+  }
+  .prog-month {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    width: 60px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .prog-reps {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    width: 80px;
+    letter-spacing: -0.01em;
+  }
+  .prog-desc { font-size: 12px; color: var(--muted); flex: 1; }
+  .tip-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 11px 14px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 0.5px solid var(--border);
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .tip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 390px;
+    background: rgba(13,13,15,0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 0.5px solid var(--border);
+    padding: 12px 20px 28px;
+    display: flex;
+    gap: 6px;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn.active {
+    background: var(--accent);
+    color: #0d0d0f;
+    border-color: transparent;
+  }
+
+  /* Reset */
+  .reset-wrap { margin-top: 28px; padding-top: 20px; border-top: 0.5px solid var(--border); }
+  .reset-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .week-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .summary-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .summary-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .reset-btn {
+    width: 100%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 12px;
+    border: 0.5px solid rgba(255,80,80,0.25);
+    background: rgba(255,80,80,0.08);
+    color: #ff6b6b;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reset-btn:active { transform: scale(0.98); background: rgba(255,80,80,0.16); }
+
+  /* Confirm overlay */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+    max-width: 390px;
+    margin: 0 auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .overlay.show { display: flex; }
+  .confirm-sheet {
+    width: 100%;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    border-top: 0.5px solid var(--border);
+    padding: 24px 20px 40px;
+  }
+  .confirm-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .confirm-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+  .confirm-btns { display: flex; flex-direction: column; gap: 8px; }
+  .btn-confirm-reset {
+    width: 100%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: #ff6b6b;
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    width: 100%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 12px;
+    border: 0.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <div class="header-label">Your Plan</div>
+    <div class="header-title">4-Day<br>Workout</div>
+    <div class="header-sub">Fat loss + muscle · Under 60 min</div>
+    <div class="header-pills">
+      <span class="pill accent">4 Days / Week</span>
+      <span class="pill">Gym + Home</span>
+      <span class="pill">Month 1: 8–12 reps</span>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <div class="content" id="content"></div>
+
+  <div class="bottom-nav" id="bottom-nav"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="confirm-sheet">
+    <div class="confirm-title">Reset the week?</div>
+    <div class="confirm-sub">This will clear all checked exercises across all 4 days. Use this every Sunday to start fresh.</div>
+    <div class="confirm-btns">
+      <button class="btn-confirm-reset" onclick="confirmReset()">Yes, reset week</button>
+      <button class="btn-cancel" onclick="closeOverlay()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const days = [
+  {
+    label: "Day 1", title: "Upper Body Strength",
+    location: "Gym", duration: "~50 min",
+    note: "Dumbbells only — no machine hopping. Go straight from A to B in each superset.",
+    sections: [
+      { label: "Superset A · 4 rounds · 60s rest", exercises: [
+        { name: "Dumbbell Bench Press", detail: "4 × 10" },
+        { name: "Bodyweight Pull-Ups", detail: "4 × 8–10" },
+      ]},
+      { label: "Superset B · 4 rounds · 60s rest", exercises: [
+        { name: "Dumbbell Incline Press", detail: "4 × 10–12" },
+        { name: "DB Bent-Over Row", detail: "4 × 10–12" },
+      ]},
+      { label: "Superset C · 3 rounds · 45s rest", exercises: [
+        { name: "Dumbbell Lateral Raises", detail: "3 × 12–15" },
+        { name: "Pike Push-Ups", detail: "3 × 12" },
+      ]},
+      { label: "Finisher · 2 rounds · no rest", exercises: [
+        { name: "DB Skull Crushers", detail: "2 × 15" },
+        { name: "Dumbbell Curls", detail: "2 × 15" },
+      ]},
+    ]
+  },
+  {
+    label: "Day 2", title: "Lower Body Strength",
+    location: "Gym", duration: "~50 min",
+    note: "One squat rack — everything else is bodyweight or dumbbells.",
+    sections: [
+      { label: "Superset A · 4 rounds · 60s rest", exercises: [
+        { name: "Barbell Back Squat", detail: "4 × 8–10" },
+        { name: "Bodyweight Glute Bridges", detail: "4 × 20" },
+      ]},
+      { label: "Superset B · 4 rounds · 60s rest", exercises: [
+        { name: "Romanian Deadlift", detail: "4 × 10" },
+        { name: "Bodyweight Reverse Lunges", detail: "4 × 12 each" },
+      ]},
+      { label: "Superset C · 3 rounds · 45s rest", exercises: [
+        { name: "Dumbbell Goblet Squat", detail: "3 × 15" },
+        { name: "Bodyweight Calf Raises", detail: "3 × 25" },
+      ]},
+      { label: "Finisher · 3 rounds", exercises: [
+        { name: "Wall Sit", detail: "3 × 45 sec" },
+      ]},
+    ]
+  },
+  {
+    label: "Day 3", title: "HIIT + Core",
+    location: "Home", duration: "~45 min",
+    note: "40s on / 20s off. Rest 90s between rounds. No equipment needed.",
+    sections: [
+      { label: "HIIT Block · 4 rounds", exercises: [
+        { name: "Jump Squats", detail: "40s / 20s" },
+        { name: "Push-Ups", detail: "40s / 20s" },
+        { name: "Mountain Climbers", detail: "40s / 20s" },
+        { name: "Burpees", detail: "40s / 20s" },
+        { name: "High Knees", detail: "40s / 20s" },
+      ]},
+      { label: "Core Block · 3 rounds · 30s rest", exercises: [
+        { name: "Plank", detail: "3 × 45 sec" },
+        { name: "Bicycle Crunches", detail: "3 × 20" },
+        { name: "Leg Raises", detail: "3 × 15" },
+        { name: "Dead Bug", detail: "3 × 10 each" },
+      ]},
+    ]
+  },
+  {
+    label: "Day 4", title: "Full Body Circuit",
+    location: "Gym or Home", duration: "~50 min",
+    note: "Set a timer. 40s work / 15s transition. 5 rounds, 90s rest between rounds.",
+    sections: [
+      { label: "Circuit · 5 rounds · 90s rest", exercises: [
+        { name: "Dumbbell Deadlift", detail: "40s work" },
+        { name: "Dumbbell Push Press", detail: "40s work" },
+        { name: "Goblet Squat", detail: "40s work" },
+        { name: "DB Renegade Row", detail: "40s work" },
+        { name: "Box Jumps / Jump Squats", detail: "40s work" },
+        { name: "Farmer Carries", detail: "40s work" },
+      ]},
+    ]
+  }
+];
+
+const checked = {};
+let current = 0;
+
+function totalEx(i) { return days[i].sections.reduce((s,sec) => s + sec.exercises.length, 0); }
+function doneEx(i) { return Object.keys(checked).filter(k => k.startsWith(i+'-') && checked[k]).length; }
+
+function renderDayContent(idx) {
+  const d = days[idx];
+  const total = totalEx(idx);
+  const done = doneEx(idx);
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  let html = `<div class="day-info">
+    <div class="day-name">${d.title}</div>
+    <div class="day-badges">
+      <span class="dbadge">${d.location}</span>
+      <span class="dbadge">${d.duration}</span>
+    </div>
+    <div class="day-note">${d.note}</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${done} / ${total} complete${done===total&&total>0?' 🎉':''}</div>
+    </div>
+  </div>`;
+
+  d.sections.forEach((sec, si) => {
+    html += `<div class="section"><div class="section-header">${sec.label}</div>`;
+    sec.exercises.forEach((ex, ei) => {
+      const key = `${idx}-${si}-${ei}`;
+      const isDone = checked[key];
+      html += `<div class="exercise${isDone?' done':''}" onclick="toggle('${key}',${idx})">
+        <div class="check">${isDone ? '✓' : ''}</div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-detail">${ex.detail}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+function totalAllEx() {
+  return days.reduce((s, _, i) => s + totalEx(i), 0);
+}
+function doneAllEx() {
+  return days.reduce((s, _, i) => s + doneEx(i), 0);
+}
+
+function renderProgram() {
+  const totalAll = totalAllEx();
+  const doneAll = doneAllEx();
+  const daysHit = [0,1,2,3].filter(i => doneEx(i) === totalEx(i)).length;
+  return `
+  <div class="prog-section">
+    <div class="prog-title">Monthly Progression</div>
+    ${[["Month 1","8–12","Hypertrophy baseline"],["Month 2","5–6","Heavier, strength focus"],["Month 3","15+","Faster pace, burn"],["Month 4","8–12","Restart heavier"]].map(([m,r,f]) =>
+      `<div class="prog-row">
+        <div class="prog-month">${m}</div>
+        <div class="prog-reps">${r} reps</div>
+        <div class="prog-desc">${f}</div>
+      </div>`).join('')}
+  </div>
+  <div class="prog-section">
+    <div class="prog-title">Tips to Stay Fresh</div>
+    ${[
+      "Swap exercises every 4 weeks — same movement, new variation",
+      "Rotate HIIT format weekly — sprints, jump rope, YouTube class",
+      "Have your next exercise ready before finishing the current set",
+      "Phone in your bag during the workout",
+      "300–400 cal deficit · 0.7–1g protein per lb of bodyweight",
+    ].map(t => `<div class="tip-row"><div class="tip-dot"></div>${t}</div>`).join('')}
+  </div>
+  <div class="reset-wrap">
+    <div class="reset-label">Week Summary</div>
+    <div class="week-summary">
+      <div class="summary-card">
+        <div class="summary-num">${daysHit}</div>
+        <div class="summary-desc">days completed</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num">${doneAll}</div>
+        <div class="summary-desc">of ${totalAll} exercises done</div>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="openOverlay()">↺ &nbsp;Reset Week</button>
+  </div>`;
+}
+
+function toggle(key, dayIdx) {
+  checked[key] = !checked[key];
+  showDay(dayIdx, false);
+}
+
+function showDay(idx, scroll = true) {
+  current = idx;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.getElementById('content').innerHTML = idx < 4 ? renderDayContent(idx) : renderProgram();
+  if (scroll) window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function openOverlay() {
+  document.getElementById('overlay').classList.add('show');
+}
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+}
+function confirmReset() {
+  Object.keys(checked).forEach(k => delete checked[k]);
+  closeOverlay();
+  showDay(4, false);
+}
+
+function buildNav() {
+  const tabs = document.getElementById('tabs');
+  const nav = document.getElementById('bottom-nav');
+  const labels = ['Day 1','Day 2','Day 3','Day 4','Program'];
+  labels.forEach((l, i) => {
+    const t = document.createElement('button');
+    t.className = 'tab' + (i===0?' active':'');
+    t.textContent = l;
+    t.onclick = () => showDay(i);
+    tabs.appendChild(t);
+
+    const b = document.createElement('button');
+    b.className = 'nav-btn' + (i===0?' active':'');
+    b.textContent = l;
+    b.onclick = () => showDay(i);
+    nav.appendChild(b);
+  });
+}
+
+buildNav();
+showDay(0, false);
+</script>
+</body>
+</html>
